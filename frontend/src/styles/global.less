@@ -1,0 +1,69 @@
+// 全局样式
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// 扁平化卡片样式
+.flat-card {
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  
+  &:hover {
+    border-color: #1890ff;
+  }
+}
+
+// 指标卡片样式
+.metric-card {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 0;
+  
+  .metric-title {
+    font-size: 14px;
+    color: #595959;
+    margin-bottom: 8px;
+  }
+  
+  .metric-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: #262626;
+  }
+  
+  .metric-unit {
+    font-size: 14px;
+    color: #8c8c8c;
+    margin-left: 4px;
+  }
+}
+
+// 扁平化按钮悬停效果
+.ant-btn {
+  &:hover {
+    opacity: 0.9;
+  }
+  
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+// 移除所有默认阴影
+.ant-card,
+.ant-btn,
+.ant-input,
+.ant-select-selector,
+.ant-table {
+  box-shadow: none !important;
+}
+

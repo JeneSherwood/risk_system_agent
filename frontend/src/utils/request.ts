@@ -2,7 +2,9 @@ import axios from 'axios'
 import type { AxiosError } from 'axios'
 import { message } from 'antd'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+// 如果 VITE_API_BASE_URL 未设置或为空，使用空字符串（相对路径）
+// 这样在 Docker 容器内，前端和后端在同一个服务中
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 // 创建 axios 实例
 const request = axios.create({

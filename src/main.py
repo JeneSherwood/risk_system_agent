@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import Dict, List, Any, Optional
 from loguru import logger
@@ -46,6 +48,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 检查静态文件目录
+static_dir = Path("static")
+has_static_files = static_dir.exists() and static_dir.is_dir()
+if has_static_files:
+    # 挂载静态资源（JS、CSS、图片等）
+    assets_dir = static_dir / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+    logger.info("前端静态文件服务已启用")
+
 # 初始化服务组件
 try:
     from feature_storage.feature_store import FeatureStore
@@ -78,6 +90,13 @@ except Exception as e:
 @app.get("/")
 async def root():
     """根路径"""
+    # 如果存在前端静态文件，优先返回前端页面
+    if has_static_files:
+        index_file = static_dir / "index.html"
+        if index_file.exists():
+            return FileResponse(index_file)
+    
+    # 否则返回 API 信息
     return {
         "name": "银行风控智能体系统",
         "version": "1.0.0",
@@ -182,6 +201,28 @@ async def get_system_metrics():
     except Exception as e:
         logger.error(f"获取系统指标失败: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# SPA 路由支持：所有非 API 路由返回 index.html（必须在所有 API 路由之后注册）
+if has_static_files:
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        """服务前端 SPA 应用"""
+        # 跳过 API 和健康检查路由（这些应该已经被上面的路由处理了）
+        if full_path.startswith("api/") or full_path == "health":
+            raise HTTPException(status_code=404, detail="Not found")
+        
+        # 检查是否为静态资源文件
+        static_file = static_dir / full_path
+        if static_file.exists() and static_file.is_file():
+            return FileResponse(static_file)
+        
+        # 其他路由返回 index.html（SPA 路由）
+        index_file = static_dir / "index.html"
+        if index_file.exists():
+            return FileResponse(index_file)
+        
+        raise HTTPException(status_code=404, detail="Not found")
 
 
 if __name__ == "__main__":
